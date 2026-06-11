@@ -1,0 +1,23 @@
+- name: install RABBITMQY
+  hosts: rmq-servers
+  become: yes
+  tasks:
+  - name: Include app variables
+    include_vars: env.yml
+  - name: Run a script rmq-install.sh
+    ansible.builtin.script: 
+      cmd: ./files/rmq-install.sh
+  - name: Add user to server
+    community.rabbitmq.rabbitmq_user:
+      user: "{{ RABBITMQ_DEFAULT_USER }}"
+      password: "{{ RABBITMQ_DEFAULT_PASS }}"
+      tags: administrator
+      permissions:
+        - vhost: /
+          configure_priv: .*
+          read_priv: .*
+          write_priv: .*
+      state: present
+  - name: Enable rabbitmq_management
+    ansible.builtin.shell: |
+      rabbitmq-plugins enable rabbitmq_management
